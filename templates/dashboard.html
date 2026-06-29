@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Secure Login System{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <h2>Welcome, {{ user.username }}</h2>
+        <p>Signed in as {{ user.email }}</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="panel">
+            <h3>Account Security</h3>
+            <ul class="status-list">
+                <li><span class="badge badge-ok">Active</span> Bcrypt password hashing</li>
+                <li><span class="badge badge-ok">Active</span> CSRF-protected forms</li>
+                <li>
+                    {% if user.is_2fa_enabled %}
+                        <span class="badge badge-ok">Enabled</span> Two-factor authentication
+                    {% else %}
+                        <span class="badge badge-warn">Disabled</span> Two-factor authentication
+                    {% endif %}
+                </li>
+            </ul>
+        </div>
+
+        <div class="panel">
+            <h3>Two-Factor Authentication</h3>
+            {% if user.is_2fa_enabled %}
+                <p>Your account is protected with TOTP-based 2FA.</p>
+                <form method="POST" action="{{ url_for('two_factor.disable') }}" class="disable-2fa-form">
+                    {{ disable_form.hidden_tag() }}
+                    <div class="field">
+                        {{ disable_form.password.label }}
+                        {{ disable_form.password(class="input", autocomplete="current-password") }}
+                    </div>
+                    <div class="field">
+                        {{ disable_form.token.label }}
+                        {{ disable_form.token(class="input", inputmode="numeric", maxlength="6", placeholder="000000") }}
+                    </div>
+                    {{ disable_form.submit(class="btn btn-danger btn-block") }}
+                </form>
+            {% else %}
+                <p>Add an extra layer of security using an authenticator app.</p>
+                <a class="btn btn-primary" href="{{ url_for('two_factor.setup') }}">Enable 2FA</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

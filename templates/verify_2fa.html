@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Verify 2FA — Secure Login System{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h2>Two-Factor Authentication</h2>
+    <p class="subtitle">Enter the 6-digit code from your authenticator app.</p>
+
+    <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="field">
+            {{ form.token.label }}
+            {{ form.token(class="input", inputmode="numeric", maxlength="6", placeholder="000000", autofocus=true) }}
+            {% for error in form.token.errors %}
+                <span class="error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        {{ form.submit(class="btn btn-primary btn-block") }}
+    </form>
+
+    <p class="footer-link"><a href="{{ url_for('auth.logout') }}">Cancel and sign out</a></p>
+</div>
+{% endblock %}
